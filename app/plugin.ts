@@ -11,7 +11,7 @@ import type { ControlConfig, ControlBadge } from './src/stores/modules/controls.
 import { db, type DBFeature, type DBFeatureHistory, FeatureHistorySource } from './src/database.ts';
 import FeatureHistory, { type FeatureHistory_ListOptions } from './src/base/feature-history.ts';
 import ProfileConfig from './src/base/profile.ts';
-import type { Profile, PluginSettingList } from './src/types.ts';
+import type { Profile, PluginSettingList, CITrapReportList, CITrapReportSummary, CITrapReport, CITrapReportSearch } from './src/types.ts';
 import type { HistoryPopupRenderer, HistoryPointStyler, HistoryPointStyle } from './src/stores/modules/history.ts';
 import { liveQuery } from 'dexie';
 import { from, type Observable } from 'rxjs';
@@ -30,6 +30,7 @@ export type { FeatureHistory_ListOptions };
 export type { HistoryPopupRenderer, HistoryPointStyler, HistoryPointStyle };
 export type { Profile };
 export type { PluginSettingList };
+export type { CITrapReportList, CITrapReportSummary, CITrapReport, CITrapReportSearch };
 export { FeatureHistorySource };
 
 /** Time window for CoT history queries - TAK Server answers at most 24 hours */
@@ -290,6 +291,62 @@ export class PluginAPI {
                     }
                     return db.feature.toArray();
                 })) as Observable<DBFeature[]>;
+            }
+        }
+    }
+
+    /**
+     * Read-only access to CI-TRAP reports, the reports the TAK Product Center
+     * ATAK "Reports" plugin files with TAK Server. Calls are made with the
+     * user's own TAK Server credentials, so only reports their groups can see
+     * are returned
+     */
+    get citrap() {
+        return {
+            /**
+             * Search reports, newest first. Returns report headers only
+             * @param query Search filters - all optional
+             */
+            list: async (query: Partial<CITrapReportSearch> = {}): Promise<CITrapReportList> => {
+                const res = await server.GET('/api/marti/citrap', {
+                    params: { query: { limit: 100, ...query } },
+                });
+
+                if (res.error) throw new Error(res.error.message);
+                return res.data;
+            },
+            /**
+             * Fetch one report with its sections, fields and stored XML
+             * @param id The report id
+             * @returns the report, or undefined when it does not exist or the user cannot see it
+             */
+            get: async (id: string): Promise<CITrapReport | undefined> => {
+                const res = await server.GET('/api/marti/citrap/{:id}', {
+                    params: { path: { ':id': id } },
+                });
+
+                if (res.response.status === 404) return undefined;
+                if (res.error) throw new Error(res.error.message);
+                return res.data;
+            },
+            /**
+             * Save the report's Mission Package (zip with the report and its attachments) to the user's device
+             * @param id The report id
+             */
+            download: async (id: string): Promise<void> => {
+                await std(`/api/marti/citrap/${encodeURIComponent(id)}/package`, {
+                    download: `${id}.zip`,
+                });
+            },
+            /**
+             * The report id a Data Sync's external data entry points to, such as
+             * `https://tak.example.com:8443/Marti/api/citrap/<id>`
+             * @param url The external data URL
+             * @returns the id, or undefined when the URL is not a CI-TRAP report
+             */
+            idFromUrl: (url: string): string | undefined => {
+                const match = url.match(/\/Marti\/api\/citrap\/([^/?#]+)/);
+                return match ? decodeURIComponent(match[1]) : undefined;
             }
         }
     }

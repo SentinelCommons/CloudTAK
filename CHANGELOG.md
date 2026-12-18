@@ -24,6 +24,10 @@
 
 ### Pending Release
 
+- :tada: Read-only CI-TRAP report routes (`GET /api/marti/citrap`, `GET /api/marti/citrap/:id`, `GET /api/marti/citrap/:id/package`) so CloudTAK can read reports filed with the ATAK Reports plugin, using the user's own TAK Server credentials
+- :tada: Plugin API `citrap` (`list`, `get`, `download`, `idFromUrl`)
+- :white_check_mark: Tests for the CI-TRAP routes and report parsing
+
 ### v14.17.4 - 2026-12-16
 
 - :bug: Ensure applied iconset is displayed in CoreEvent sidebar

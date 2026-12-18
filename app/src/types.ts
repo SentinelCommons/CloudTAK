@@ -328,3 +328,8 @@ export type ConfigLogin = paths["/api/config/login"]["get"]["responses"]["200"][
 export type PasskeyList = paths['/api/login/passkey']['get']['responses']['200']['content']['application/json'];
 export type Passkey = PasskeyList['items'][0];
 
+
+export type CITrapReportList = paths["/api/marti/citrap"]["get"]["responses"]["200"]["content"]["application/json"]
+export type CITrapReportSummary = CITrapReportList["items"][number]
+export type CITrapReport = paths["/api/marti/citrap/{:id}"]["get"]["responses"]["200"]["content"]["application/json"]
+export type CITrapReportSearch = NonNullable<paths["/api/marti/citrap"]["get"]["parameters"]["query"]>

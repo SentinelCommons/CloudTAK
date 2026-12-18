@@ -1029,6 +1029,21 @@
         "query": false,
         "res": true
     },
+    "GET /marti/citrap": {
+        "body": false,
+        "query": true,
+        "res": true
+    },
+    "GET /marti/citrap/:id": {
+        "body": false,
+        "query": true,
+        "res": true
+    },
+    "GET /marti/citrap/:id/package": {
+        "body": false,
+        "query": true,
+        "res": false
+    },
     "POST /marti/export": {
         "body": true,
         "query": true,
